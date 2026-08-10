@@ -11,6 +11,8 @@ import android.annotation.SuppressLint;
 import android.annotation.TargetApi;
 import android.content.Context;
 import android.hardware.display.VirtualDisplay;
+import android.hardware.display.VirtualDisplayConfig;
+import android.os.Build;
 import android.os.Handler;
 import android.view.Display;
 import android.view.Surface;
@@ -168,7 +170,26 @@ public final class DisplayManager {
         return createVirtualDisplayMethod;
     }
 
-    public VirtualDisplay createVirtualDisplay(String name, int width, int height, int displayIdToMirror, Surface surface) throws Exception {
+    public VirtualDisplay createVirtualDisplay(String name, int width, int height, int displayIdToMirror, Surface surface, boolean secure)
+            throws Exception {
+        if (Build.VERSION.SDK_INT >= AndroidVersions.API_31_ANDROID_12) {
+            Constructor<android.hardware.display.DisplayManager> ctor = android.hardware.display.DisplayManager.class.getDeclaredConstructor(
+                    Context.class);
+            ctor.setAccessible(true);
+            android.hardware.display.DisplayManager dm = ctor.newInstance(FakeContext.get());
+
+            int flags = android.hardware.display.DisplayManager.VIRTUAL_DISPLAY_FLAG_AUTO_MIRROR;
+            if (secure) {
+                flags |= android.hardware.display.DisplayManager.VIRTUAL_DISPLAY_FLAG_SECURE;
+            }
+            VirtualDisplayConfig.Builder builder = new VirtualDisplayConfig.Builder(name, width, height, 1)
+                    .setFlags(flags)
+                    .setSurface(surface);
+            builder.getClass().getMethod("setDisplayIdToMirror", int.class).invoke(builder, displayIdToMirror);
+            VirtualDisplayConfig config = builder.build();
+            return dm.createVirtualDisplay(config);
+        }
+
         Method method = getCreateVirtualDisplayMethod();
         return (VirtualDisplay) method.invoke(null, name, width, height, displayIdToMirror, surface);
     }

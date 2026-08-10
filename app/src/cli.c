@@ -111,6 +111,7 @@ enum {
     OPT_RENDER_FIT,
     OPT_IGNORE_VIDEO_ENCODER_CONSTRAINTS,
     OPT_NO_TERMINAL_TITLE,
+    OPT_SECURE,
 };
 
 struct sc_option {
@@ -366,6 +367,14 @@ static const struct sc_option options[] = {
                 "The available display ids can be listed by:\n"
                 "    scrcpy --list-displays\n"
                 "Default is 0.",
+    },
+    {
+        .longopt_id = OPT_SECURE,
+        .longopt = "secure",
+        .argdesc = "value",
+        .text = "Set whether the SurfaceControl display is secure.\n"
+                "Possible values are \"true\" and \"false\".\n"
+                "Default is false.",
     },
     {
         .longopt_id = OPT_DISPLAY_IME_POLICY,
@@ -2512,6 +2521,17 @@ parse_args_with_getopt(struct scrcpy_cli_args *args, int argc, char *argv[],
                 break;
             case OPT_DISPLAY_ID:
                 if (!parse_display_id(optarg, &opts->display_id)) {
+                    return false;
+                }
+                break;
+            case OPT_SECURE:
+                if (!strcmp(optarg, "true")) {
+                    opts->secure = true;
+                } else if (!strcmp(optarg, "false")) {
+                    opts->secure = false;
+                } else {
+                    LOGE("Unsupported secure value: %s (expected true or false)",
+                         optarg);
                     return false;
                 }
                 break;

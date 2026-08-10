@@ -342,6 +342,9 @@ execute_server(struct sc_server *server,
     if (params->display_id) {
         ADD_PARAM("display_id=%" PRIu32, params->display_id);
     }
+    if (params->secure) {
+        ADD_PARAM("secure=true");
+    }
     if (params->camera_id) {
         VALIDATE_STRING(params->camera_id);
         ADD_PARAM("camera_id=%s", params->camera_id);

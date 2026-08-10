@@ -1,3 +1,8 @@
+
+### 在Genymobile/scrcpy增加了secure页面的投屏，使用方式：scrcpy --secure=true
+### 注意：需要配合手机端Hook DisplayManagerService.canProjectSecureVideo和checkCallingPermission中关于android.permission.CAPTURE_SECURE_VIDEO_OUTPUT权限的判断。
+
+
 > [!WARNING]
 > **This GitHub repo (<https://github.com/Genymobile/scrcpy>) is the only official
 source for the project. Do not download releases from random websites, even if
